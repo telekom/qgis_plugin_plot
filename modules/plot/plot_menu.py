@@ -43,6 +43,7 @@ from qgis.PyQt.QtWidgets import (
     QFileDialog,
     QMessageBox,
     QToolButton,
+    QMenu,
 )
 
 from typing import List, Union
@@ -67,12 +68,22 @@ from ...submodules.base.ui.progressbar_extended import DoubleProgressGroup
 from ...submodules.base.qgis.geometry import transform_geometry, get_transform
 from ...submodules.base.qgis.maptool_digitize_geometry import MapToolDigitizeFeature
 
+from enum import Enum
+
 FORM_CLASS, _ = UiModuleBase.get_uic_classes(__file__)
 
 COMPANY_ICON_MAX_WIDTH = 323
 COMPANY_ICON_MAX_HEIGHT = 98
 
 VERSIONED_COMPANY_ICON_PREFIX = "cci_versioned_"
+
+
+class PreviewOptions(Enum):
+    """ Preview Options """
+
+    PREVIEW = 0
+    LAYOUT_MANAGER = 1
+
 
 class PlotMenu(UiModuleBase, FORM_CLASS, QMainWindow):
     """Main plot menu coordinating plot layers, pages, and related UI modules."""
@@ -169,7 +180,18 @@ class PlotMenu(UiModuleBase, FORM_CLASS, QMainWindow):
 
         self.initialize_tab_stop_widgets()
 
+        # Preview Settup and Connections
         self.preview = None
+
+        self.But_Create_PrintLayout.setPopupMode(QToolButton.MenuButtonPopup)
+        self.menu_preview = QMenu(self.But_Create_PrintLayout)
+        self.menu_preview.addAction("Show Preview", lambda *_: self.__create_qgs_print_layout())
+        self.menu_preview.addAction(
+            "Open in Layout Manager",
+            lambda *_: self.__create_qgs_print_layout(PreviewOptions.LAYOUT_MANAGER)
+        )
+
+        self.But_Create_PrintLayout.setMenu(self.menu_preview)
 
         # Regex Filter rules
         # only allows numbers follwed by "," or "-". repeatable
@@ -241,7 +263,7 @@ class PlotMenu(UiModuleBase, FORM_CLASS, QMainWindow):
 
         event.accept()
 
-    def __create_qgs_print_layout(self):
+    def __create_qgs_print_layout(self, preview_options=PreviewOptions.PREVIEW):
         """Create a print layout and add it to the current QGIS project."""
         self.__layout = None
 
@@ -264,7 +286,10 @@ class PlotMenu(UiModuleBase, FORM_CLASS, QMainWindow):
                     parent=self
                 )
 
-            self.preview.show_preview(qgis_layout)
+            if preview_options == PreviewOptions.LAYOUT_MANAGER:
+                self.iface.openLayoutDesigner(qgis_layout)
+            else:
+                self.preview.show_preview(qgis_layout)
             # end Preview Window Setup
 
         except Exception as e:
