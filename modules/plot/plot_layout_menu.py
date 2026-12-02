@@ -24,6 +24,13 @@ from ...submodules.base.ui.base_class import UiModuleBase
 
 FORM_CLASS, _ = UiModuleBase.get_uic_classes(__file__)
 
+# Table_Layers (QTableWidget) Column Indexes for item order
+ITEM_OVERVIEW_INDEX = 0
+ITEM_LEGEND_INDEX = 1
+ITEM_PAGE_INDEX = 2
+ITEM_MINI_MAP_INDEX = 3
+ITEM_ALL_INDEX = 4      # Keep at last index
+
 
 class PlotLayoutMenu(UiModuleBase, QMainWindow, FORM_CLASS):
     """Configure layer visibility, display options, and editable layout fields."""
@@ -67,7 +74,7 @@ class PlotLayoutMenu(UiModuleBase, QMainWindow, FORM_CLASS):
             lambda *_: self.__on_layer_option_scope_changed(self.GroupBox_Layers)
         )
         self.connect(self.Table_UserItems.itemClicked, self.__on_user_field_option_clicked)
-        self.connect(self.Table_Layers.clicked, lambda *_: self.__sync_layer_visibility_from_table())
+        self.connect(self.Table_Layers.itemClicked, self.__update_visibility_checkboxes)
         self.connect(
             self.CheckBox_MiniMap.stateChanged,
             lambda *_: self.__on_display_option_changed(self.CheckBox_MiniMap)
@@ -76,6 +83,10 @@ class PlotLayoutMenu(UiModuleBase, QMainWindow, FORM_CLASS):
             self.CheckBox_ShowMapTips.stateChanged,
             lambda *_: self.__on_display_option_changed(self.CheckBox_ShowMapTips),
         )
+        self.connect(
+            self.CheckBox_AllLayerVisiblility.clicked,
+            lambda *_: self.__on_display_option_changed(self.CheckBox_AllLayerVisiblility)
+            )
         self.connect(
             self.CheckBox_MiniPageLegend.stateChanged,
             lambda *_: self.__on_display_option_changed(self.CheckBox_MiniPageLegend),
@@ -107,6 +118,13 @@ class PlotLayoutMenu(UiModuleBase, QMainWindow, FORM_CLASS):
 
         if box is self.CheckBox_MiniPageLegend:
             self.edit_on.show_legend_on_page = Qt.Checked == self.CheckBox_MiniPageLegend.checkState()
+
+        if box is self.CheckBox_AllLayerVisiblility:
+            table: QTableWidget = self.Table_Layers
+            for row in range(table.rowCount()):
+                item = table.item(row, ITEM_ALL_INDEX)
+                item.setCheckState(box.checkState())
+                self.__update_visibility_checkboxes(item, True)
 
     def __on_user_field_option_clicked(self, item: QTableWidgetItem):
         """Persist field options when a user toggles a field's local-use checkbox."""
@@ -149,6 +167,30 @@ class PlotLayoutMenu(UiModuleBase, QMainWindow, FORM_CLASS):
 
         self.refresh_layer_visibility_table()
 
+    def __update_visibility_checkboxes(self, item: QTableWidgetItem, skip_all_all=False):
+        """ Updates singel and row layer visibility checkboxes """
+        table: QTableWidget = self.Table_Layers
+        row = item.row()
+
+        if item.column() == ITEM_ALL_INDEX:
+            # Apply state of 'All' Checkbox to all layers of its row
+            for column in range(ITEM_ALL_INDEX):
+                table.item(row, column).setCheckState(item.checkState())
+        else:
+            # Update 'All' Checkbox based on layers of its row
+            all_checked = all(
+                table.item(row, column).checkState() == Qt.Checked for column in range(ITEM_ALL_INDEX)
+            )
+            table.item(row, ITEM_ALL_INDEX).setCheckState(Qt.Checked if all_checked else Qt.Unchecked)
+
+        if not skip_all_all:
+            all_all_checked = all(
+                table.item(row, ITEM_ALL_INDEX).checkState() == Qt.Checked for row in range(table.rowCount())
+            )
+            self.CheckBox_AllLayerVisiblility.setCheckState(Qt.Checked if all_all_checked else Qt.Unchecked)
+
+        self.__sync_layer_visibility_from_table()
+
     def __sync_layer_visibility_from_table(self):
         """Copy table checkbox values to visibility settings and synchronize them."""
         table: QTableWidget = self.Table_Layers
@@ -158,10 +200,10 @@ class PlotLayoutMenu(UiModuleBase, QMainWindow, FORM_CLASS):
 
         for row in range(table.rowCount()):
             # read current states from table
-            item_overview = table.item(row, 0)
-            item_legend = table.item(row, 1)
-            item_page = table.item(row, 2)
-            item_mini_map = table.item(row, 3)
+            item_overview = table.item(row, ITEM_OVERVIEW_INDEX)
+            item_legend = table.item(row, ITEM_LEGEND_INDEX)
+            item_page = table.item(row, ITEM_PAGE_INDEX)
+            item_mini_map = table.item(row, ITEM_MINI_MAP_INDEX)
 
             item_verti = table.verticalHeaderItem(row)
             layer_id = item_verti.data(Qt.UserRole)
@@ -197,7 +239,7 @@ class PlotLayoutMenu(UiModuleBase, QMainWindow, FORM_CLASS):
             self.GroupBox_Layers.blockSignals(False)
             return
 
-        table.setColumnCount(4)
+        table.setColumnCount(5)
 
         root: QgsLayerTree = QgsProject.instance().layerTreeRoot()
 
@@ -236,23 +278,33 @@ class PlotLayoutMenu(UiModuleBase, QMainWindow, FORM_CLASS):
         """Set labels, tooltips, and sizing for the four visibility columns."""
         item = QTableWidgetItem(self.__translate("Overview"))
         item.setData(Qt.ToolTipRole, self.__translate("Plot Layer Option 'overview page' uses this."))
-        table.setHorizontalHeaderItem(0, item)
-        table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
+        item.setTextAlignment(Qt.AlignLeft)
+        table.setHorizontalHeaderItem(ITEM_OVERVIEW_INDEX, item)
+        table.horizontalHeader().setSectionResizeMode(ITEM_OVERVIEW_INDEX, QHeaderView.Stretch)
 
         item = QTableWidgetItem(self.__translate("Legend"))
         item.setData(Qt.ToolTipRole, self.__translate("Plot Layer Option 'legend on page' uses this."))
-        table.setHorizontalHeaderItem(1, item)
-        table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
+        item.setTextAlignment(Qt.AlignLeft)
+        table.setHorizontalHeaderItem(ITEM_LEGEND_INDEX, item)
+        table.horizontalHeader().setSectionResizeMode(ITEM_LEGEND_INDEX, QHeaderView.Stretch)
 
         item = QTableWidgetItem(self.__translate("Page"))
         item.setData(Qt.ToolTipRole, self.__translate("Show layer in page?"))
-        table.setHorizontalHeaderItem(2, item)
-        table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeToContents)
+        item.setTextAlignment(Qt.AlignLeft)
+        table.setHorizontalHeaderItem(ITEM_PAGE_INDEX, item)
+        table.horizontalHeader().setSectionResizeMode(ITEM_PAGE_INDEX, QHeaderView.Stretch)
 
         item = QTableWidgetItem("Mini Map")
         item.setData(Qt.ToolTipRole, self.__translate("Show layer on Mini Map?"))
-        table.setHorizontalHeaderItem(3, item)
-        table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeToContents)
+        item.setTextAlignment(Qt.AlignLeft)
+        table.setHorizontalHeaderItem(ITEM_MINI_MAP_INDEX, item)
+        table.horizontalHeader().setSectionResizeMode(ITEM_MINI_MAP_INDEX, QHeaderView.Stretch)
+
+        item = QTableWidgetItem(self.__translate("All"))
+        item.setData(Qt.ToolTipRole, self.__translate("(De)Select all layers"))
+        item.setTextAlignment(Qt.AlignLeft)
+        table.setHorizontalHeaderItem(ITEM_ALL_INDEX, item)
+        table.horizontalHeader().setSectionResizeMode(ITEM_ALL_INDEX, QHeaderView.Stretch)
 
     def __populate_layer_visibility_rows(
         self, table: QTableWidget, root: QgsLayerTree, layers: List[QgsMapLayer], visibility
@@ -281,22 +333,33 @@ class PlotLayoutMenu(UiModuleBase, QMainWindow, FORM_CLASS):
             item_overview = QTableWidgetItem()
             item_overview.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
             item_overview.setCheckState(Qt.Checked if layer_visibility.overview else Qt.Unchecked)
-            table.setItem(row, 0, item_overview)
+            table.setItem(row, ITEM_OVERVIEW_INDEX, item_overview)
 
             item_legend = QTableWidgetItem()
             item_legend.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
             item_legend.setCheckState(Qt.Checked if layer_visibility.legend else Qt.Unchecked)
-            table.setItem(row, 1, item_legend)
+            table.setItem(row, ITEM_LEGEND_INDEX, item_legend)
 
             item_page = QTableWidgetItem()
             item_page.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
             item_page.setCheckState(Qt.Checked if layer_visibility.page else Qt.Unchecked)
-            table.setItem(row, 2, item_page)
+            table.setItem(row, ITEM_PAGE_INDEX, item_page)
 
             item_mini_map = QTableWidgetItem()
             item_mini_map.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
             item_mini_map.setCheckState(Qt.Checked if layer_visibility.mini_map else Qt.Unchecked)
-            table.setItem(row, 3, item_mini_map)
+            table.setItem(row, ITEM_MINI_MAP_INDEX, item_mini_map)
+
+            item_all = QTableWidgetItem()
+            item_all.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
+            all_checked = all((
+                layer_visibility.overview,
+                layer_visibility.legend,
+                layer_visibility.page,
+                layer_visibility.mini_map,
+            ))
+            item_all.setCheckState(Qt.Checked if all_checked else Qt.Unchecked)
+            table.setItem(row, ITEM_ALL_INDEX, item_all)
 
             # vertical header item
             item_verti = QTableWidgetItem(layer.name())
