@@ -66,6 +66,76 @@
           <enum>QFrame::Raised</enum>
          </property>
          <layout class="QGridLayout" name="gridLayout_3">
+          <item row="3" column="2">
+           <widget class="QGroupBox" name="GroupBox_Layers">
+            <property name="toolTip">
+             <string/>
+            </property>
+            <property name="title">
+             <string>Layer Visibility (F5 to reset)</string>
+            </property>
+            <property name="checkable">
+             <bool>true</bool>
+            </property>
+            <property name="checked">
+             <bool>false</bool>
+            </property>
+            <layout class="QGridLayout" name="gridLayout_5">
+             <item row="1" column="0">
+              <widget class="QTableWidget" name="Table_Layers">
+               <property name="editTriggers">
+                <set>QAbstractItemView::NoEditTriggers</set>
+               </property>
+               <attribute name="verticalHeaderMinimumSectionSize">
+                <number>0</number>
+               </attribute>
+               <attribute name="verticalHeaderDefaultSectionSize">
+                <number>0</number>
+               </attribute>
+              </widget>
+             </item>
+             <item row="0" column="0">
+              <widget class="QLabel" name="Label_Layers">
+               <property name="text">
+                <string>Use global print layout options.</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QCheckBox" name="CheckBox_MiniMap">
+            <property name="font">
+             <font>
+              <weight>50</weight>
+              <bold>false</bold>
+             </font>
+            </property>
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Option can be changed for new pages.&lt;/p&gt;&lt;p&gt;Option can be changed per page, when you open page options while double clicking on page in page list.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Show Mini Map on Page</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="2" colspan="2">
+           <widget class="QCheckBox" name="CheckBox_ShowMapTips">
+            <property name="font">
+             <font>
+              <weight>50</weight>
+              <bold>false</bold>
+             </font>
+            </property>
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Option can be changed for new pages.&lt;/p&gt;&lt;p&gt;Option can be changed per page, when you open page options while double clicking on page in page list.&lt;/p&gt;&lt;p&gt;Not visible on Mini Maps.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Show Map Annotations on Page</string>
+            </property>
+           </widget>
+          </item>
           <item row="3" column="1">
            <widget class="QGroupBox" name="GroupBox_UserItems">
             <property name="title">
@@ -108,42 +178,20 @@
             </layout>
            </widget>
           </item>
-          <item row="3" column="2">
-           <widget class="QGroupBox" name="GroupBox_Layers">
+          <item row="2" column="1">
+           <widget class="QCheckBox" name="CheckBox_MiniPageLegend">
+            <property name="font">
+             <font>
+              <weight>50</weight>
+              <bold>false</bold>
+             </font>
+            </property>
             <property name="toolTip">
-             <string/>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Option can be changed for new pages.&lt;/p&gt;&lt;p&gt;Option can be changed per page, when you open page options while double clicking on page in page list.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
-            <property name="title">
-             <string>Layer Visibility (F5 to reset)</string>
+            <property name="text">
+             <string>Show Legend on Page</string>
             </property>
-            <property name="checkable">
-             <bool>true</bool>
-            </property>
-            <property name="checked">
-             <bool>false</bool>
-            </property>
-            <layout class="QGridLayout" name="gridLayout_5">
-             <item row="1" column="0">
-              <widget class="QTableWidget" name="Table_Layers">
-               <property name="editTriggers">
-                <set>QAbstractItemView::NoEditTriggers</set>
-               </property>
-               <attribute name="verticalHeaderDefaultSectionSize">
-                <number>0</number>
-               </attribute>
-               <attribute name="verticalHeaderMinimumSectionSize">
-                <number>0</number>
-               </attribute>
-              </widget>
-             </item>
-             <item row="0" column="0">
-              <widget class="QLabel" name="Label_Layers">
-               <property name="text">
-                <string>Use global print layout options.</string>
-               </property>
-              </widget>
-             </item>
-            </layout>
            </widget>
           </item>
           <item row="0" column="1" colspan="2">
@@ -163,51 +211,10 @@
             </property>
            </widget>
           </item>
-          <item row="1" column="1">
-           <widget class="QCheckBox" name="CheckBox_MiniMap">
-            <property name="font">
-             <font>
-              <weight>50</weight>
-              <bold>false</bold>
-             </font>
-            </property>
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Option can be changed for new pages.&lt;/p&gt;&lt;p&gt;Option can be changed per page, when you open page options while double clicking on page in page list.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
+          <item row="2" column="2">
+           <widget class="QCheckBox" name="CheckBox_AllLayerVisiblility">
             <property name="text">
-             <string>Show Mini Map on Page</string>
-            </property>
-           </widget>
-          </item>
-          <item row="1" column="2" colspan="2">
-           <widget class="QCheckBox" name="CheckBox_ShowMapTips">
-            <property name="font">
-             <font>
-              <weight>50</weight>
-              <bold>false</bold>
-             </font>
-            </property>
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Option can be changed for new pages.&lt;/p&gt;&lt;p&gt;Option can be changed per page, when you open page options while double clicking on page in page list.&lt;/p&gt;&lt;p&gt;Not visible on Mini Maps.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="text">
-             <string>Show Map Annotations on Page</string>
-            </property>
-           </widget>
-          </item>
-          <item row="2" column="1">
-           <widget class="QCheckBox" name="CheckBox_MiniPageLegend">
-            <property name="font">
-             <font>
-              <weight>50</weight>
-              <bold>false</bold>
-             </font>
-            </property>
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Option can be changed for new pages.&lt;/p&gt;&lt;p&gt;Option can be changed per page, when you open page options while double clicking on page in page list.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="text">
-             <string>Show Legend on Page</string>
+             <string>Select / Deselect all layers</string>
             </property>
            </widget>
           </item>
