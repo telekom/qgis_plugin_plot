@@ -13,6 +13,53 @@ SPDX-License-Identifier: CC0-1.0
 ## Description
 A QGIS plugin to create PDF exports from defined map areas in an easy and userfriendly way. Based on the GitHub project [QGIS Plugin Template](https://github.com/telekom/qgis_plugin_template).
 
+## Pre-commit hook
+
+The QGIS development setup described in
+[docs/vscode-development.md](docs/vscode-development.md) installs the root
+pre-commit hook in the checkout and all initialized submodules.
+It uses the root `.venv` and `.pre-commit-config.yaml`; it does not create
+submodule virtual environments. Setup removes existing `pre-commit.legacy`
+hooks, so checks configured only in those hooks will not run. The hook runs
+Ruff formatting and Gitleaks on staged changes. Gitleaks must be on `PATH` or,
+on Windows, installed as `Git\gitleaks.exe` under `Program Files`. A missing
+Gitleaks installation blocks the commit. To install the
+root hook manually from Git Bash in the repository root:
+
+```bash
+./.venv/Scripts/pre-commit.exe install
+```
+
+To run the checks manually on staged files, use:
+
+```bash
+./.venv/Scripts/pre-commit.exe run
+```
+
+Add `--all-files` to format all tracked files:
+
+```bash
+./.venv/Scripts/pre-commit.exe run --all-files
+```
+
+Gitleaks still scans only staged changes when `--all-files` is supplied. The
+Git hook does not run lint checks or report lint warnings and errors.
+
+## Format the base submodule manually
+
+From the repository root in Git Bash, format Python files in the base submodule
+with:
+
+```bash
+./.venv/Scripts/ruff.exe format submodules/base
+```
+
+To check or preview formatting changes without modifying files:
+
+```bash
+./.venv/Scripts/ruff.exe format --check --diff submodules/base
+```
+
 ## Configuration files
 
 Some folders requires extra config files.
@@ -85,9 +132,22 @@ rm -rf .git/modules/path/to/submodule
 git rm -f path/to/submodule
 ```
 
+#### Error handling
+
+In case of `fatal: No url found for submodule path '<path>' in .gitmodules`:
+
+1. Run `git ls-files --stage | grep 160000` to see some listed entries.
+
+2. Remove no more needed paths with `git rm --cached <path>`, e.g. `git rm --cached submodules/example-submodule`.
+
+3. Commit the changed file (deleted file)
+
+
+
 ## ToDos for you, when you use this template
 1. Edit [metadata.txt](metadata.txt) with basic information about author, name description, version etc.
    1. Edit the contact information (emailBugs)
+   1. Optionally set `pluginRepositoryAuthcfg` to a QGIS authcfg ID for authenticated version checks; leave it empty for anonymous requests.
 2. Edit [plugin.py](plugin.py)
    1. rename class to your new plugin name (keep in mind to use meaningful names in PEP8 style)
    2. Go to method `initGui` and look for `test_dockwidget.init` and show what it does

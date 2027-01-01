@@ -9,27 +9,25 @@ SPDX-License-Identifier: CC-BY-4.0
 
 Requirements:
 
-- QGIS installed through the Windows standalone installer or OSGeo4W
-- Git Bash
+- Windows: QGIS installed through the standalone installer or OSGeo4W, and Git
+  Bash
+- Linux: QGIS installed with Python bindings available to `python3`
 - the VS Code extensions recommended by this workspace
 
-From Git Bash in the plugin root, run:
+From a terminal in the plugin root, run:
 
 ```bash
 bash scripts/setup-qgis-dev.sh
 ```
 
-Without an argument, the script uses `QGIS_ROOT` when it is set; otherwise, it
-finds the newest installation below `C:\Program Files\QGIS*`. To use a
-particular standalone or OSGeo4W installation, pass its root directory
-explicitly:
+The argument takes precedence over `QGIS_ROOT`. On Windows, run the script from
+Git Bash, not WSL. Without an argument, the script uses `QGIS_ROOT` when set;
+otherwise, it finds the newest installation below `C:\Program Files\QGIS*`.
+For a particular standalone or OSGeo4W installation, pass its root directory:
 
 ```bash
 bash scripts/setup-qgis-dev.sh 'C:\Program Files\QGIS 3.40.7'
 ```
-
-An explicit argument takes precedence over `QGIS_ROOT`. Run the script from Git
-Bash, not WSL, because it creates and invokes Windows executables.
 
 For an OSGeo4W installation, pass the OSGeo4W root rather than its QGIS app
 directory. For example, a debug build at `C:\OSGeo4W\apps\qgis-ltr-dev` is
@@ -43,13 +41,21 @@ When a root contains multiple QGIS environments, the script selects the first
 available environment in this order: `qgis-ltr-dev`, `qgis-dev`, `qgis-ltr`,
 then `qgis`.
 
-Then reload the VS Code window. The shared workspace settings select
-`.venv\Scripts\python.exe`. If VS Code has cached a previously selected
-interpreter, run **Python: Select Interpreter** once and choose that file.
+On Linux, the script uses `QGIS_ROOT` or the supplied directory if provided;
+otherwise, it detects the QGIS installation from the `qgis` command on `PATH`.
+For example, `/usr/share/qgis` is a valid explicit installation directory. The
+script uses `python3` and requires that it can import `qgis.core`; distro
+installations typically provide the bindings as system Python packages.
 
-The setup script also initializes the repository's Git submodules. Empty
-submodule directories contain no Python source, so neither Python nor an IDE can
-resolve imports from them.
+Then reload the VS Code window. The shared workspace settings point to `.venv`
+so VS Code can discover the platform-specific interpreter. If VS Code has
+cached a previously selected interpreter, run **Python: Select Interpreter**
+once and choose the interpreter in `.venv`.
+
+The setup script also initializes the repository's Git submodules, including
+nested submodules. It does not create virtual environments or install
+development requirements inside submodules. Existing submodule environments
+are left unchanged.
 
 It installs the pinned development packages from `requirements-dev.txt` into
 the local environment. This guarantees that pytest, QGIS stubs, and PyQt5 stubs
@@ -57,8 +63,17 @@ are available even when the QGIS installation does not include them. The stub
 packages provide completion, type information, and navigation for the native
 QGIS and Qt APIs.
 
+For a Git checkout, the setup script installs the root repository's
+pre-commit configuration in the root and every initialized submodule, using
+the root `.venv`. The root hook is skipped when the plugin is not a Git
+checkout. After installing each hook, setup deletes `pre-commit.legacy`,
+including custom hooks that pre-commit moved there. Checks configured only in
+those hooks will not run. Back up any hook logic you want to keep before
+running setup. A `pre-commit.legacy.disabled` file is deleted only if it
+contains just `#!/bin/bash`.
+
 The script may be rerun after a QGIS upgrade. Its generated files (`.venv` and
-`.env`) are machine-local and ignored. The VS Code settings and setup script are
+`.venv.env`) are machine-local and ignored. The VS Code settings and setup script are
 shared by the repository.
 
 ## Why the batch file is not selected as the interpreter
@@ -72,14 +87,15 @@ file sets `PYTHONHOME` and replaces much of `PATH`; those process-wide values ar
 inherited by unrelated Python tools and can prevent linters or virtual
 environments from starting.
 
-The setup uses QGIS's real executable under `apps\Python3*\python.exe` to create
-a project-local virtual environment that can access QGIS's bundled packages. A
-`.pth` file adds the selected environment's Python package directory, such as
-`apps\qgis-ltr-dev\python`, `apps\qgis-dev\python`, `apps\qgis-ltr\python`, or
-`apps\qgis\python`. On Windows, the `qgis` package then reads QGIS's own
-environment file and registers the native DLL directories when it is imported.
-This gives VS Code a normal interpreter without applying QGIS's process-wide
-environment to VS Code itself.
+On Windows, the setup uses QGIS's real executable under `apps\Python3*\python.exe`
+to create a project-local virtual environment that can access QGIS's bundled
+packages. A `.pth` file adds the selected environment's Python package directory.
+The `qgis` package then reads QGIS's own environment file and registers the
+native DLL directories when it is imported. On Linux, the setup uses `python3`
+with system site packages for the distro-provided QGIS bindings and adds the
+QGIS Python directory to the venv. This exposes QGIS modules such as
+`pyplugin_installer` and `processing` to pytest and VS Code without applying
+QGIS's process-wide environment to VS Code itself.
 
 A virtual environment made with a separately installed Python is not compatible
 with the native QGIS bindings unless its Python major/minor version and ABI match
@@ -87,6 +103,12 @@ QGIS exactly. The setup script avoids that mismatch.
 
 ## Linting and formatting
 
+- The pre-commit hook runs Ruff's formatter on staged Python files and Gitleaks
+  on staged changes; it does not run lint checks or report lint warnings and
+  errors. Gitleaks must be on `PATH` or, on Windows, installed as
+  `Git\gitleaks.exe` under `Program Files`. If it is unavailable, the hook
+  fails. `pre-commit run --all-files` formats all tracked files, but Gitleaks
+  still scans only staged changes.
 - Pylance uses the QGIS-derived `.venv` for imports and type analysis.
 - Pylance is selected explicitly because the optional ty extension otherwise
   changes VS Code's default Python language server to `None`.
@@ -94,7 +116,8 @@ QGIS exactly. The setup script avoids that mismatch.
   the QGIS plugin package retain their relative-import context.
 - Ruff runs as its own native language server, so linting and PEP 8 checks do not
   depend on launching QGIS Python.
-- Ruff is the default formatter with a line length of 120.
+- Ruff is the default formatter with a line length of 120. It also formats code
+  examples in docstrings.
 - If the Pylint extension is installed, its workspace configuration uses the
   same interpreter and suppresses false `no-name-in-module` reports for members
   exported dynamically by QGIS's SIP-generated modules.
@@ -104,15 +127,21 @@ QGIS exactly. The setup script avoids that mismatch.
 VS Code discovers pytest tests from the parent QGIS plugins directory so the
 plugin keeps its package context and relative imports work.
 
-The generated `.env` records the selected QGIS installation and environment
+The generated `.venv.env` records the selected QGIS installation and environment
 name and disables user-site packages so undeclared personal installations cannot
 hide missing dependencies. It does not set `PYTHONHOME`; the setup script also
 removes an inherited `PYTHONHOME` before invoking Python.
+The Windows user-site ordering test is skipped when user-site packages are
+disabled; when enabled, it checks their precedence over base Python packages,
+not over the virtual environment's packages.
 
 ## Troubleshooting
 
-- If `qgis` cannot be imported, rerun the setup script with the exact QGIS
-  installation directory and reload VS Code.
+- If `qgis` cannot be imported on Linux, install the QGIS Python bindings for
+  the selected `python3` version. Passing a different `QGIS_ROOT` does not
+  change which Python interpreter is used.
+- If `qgis` cannot be imported on Windows, rerun the setup script with the exact
+  QGIS installation directory and reload VS Code.
 - If QGIS was upgraded in place and imports fail, delete `.venv` and rerun the
   script.
 - If Ruff is missing, accept the workspace's recommended extensions.
