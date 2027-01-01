@@ -1,10 +1,15 @@
 line-length = 120
 
+[format]
+docstring-code-format = true
+docstring-code-line-length = 120
+
 [lint]
 preview = true
 select = ["F",      # Pyflakes
           "E",      # pycodestyle Error
           "W",      # pycodestyle Warning
+          "I",      # isort
           "RUF",    # Ruff specific rules
           "FURB",   # refurb
           "SIM",    # flake8 simplify (lots of use x instead of y)
@@ -18,9 +23,21 @@ select = ["F",      # Pyflakes
 
 fixable = ["W291",  # Trailing whitespace
            "W293",  # Blank line contains whitespace
+           "W391",  # Too many newlines at end of file
+           "I",     # Import sorting
+           "D",     # Docstring formatting
            ]
 
 ignore = ["PLR0904",    # Too many public methods
+          "PLR0912",    # Too many branches
+          "PLR0913",    # Too many arguments
+          "PLR0914",    # Too many local variables
+          "PLR0915",    # Too many statements
+          "PLR0917",    # Too many positional arguments
+          "PLR6301",    # No self use (due to Qt stuff)
+          "PLR1702",    # Too many nested blocks
+          "PLR2004",    # Magic value comparison
+          "PLW0108",    # Unnecessary lambda
           "RUF012",     # Mutable default value for class attribute
           "D210",       # No whitespaces allowed surrounding docstring text
           "D400",       # First line should end with a period (docstring)
@@ -29,6 +46,7 @@ ignore = ["PLR0904",    # Too many public methods
           "D205",       # 1 blank line required between summary line and description
           "D208",       # Docstring is over-indented
           "D202",       # No blank lines allowed after function docstring
+          "PLC0415",    # Import outside top-level (intended for circular imports and optional packages)
           ]
 
 [lint.per-file-ignores]

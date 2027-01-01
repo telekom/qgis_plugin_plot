@@ -10,13 +10,13 @@ from ...submodules.base.ui.dummy import ModuleDummy
 
 FORM_CLASS, BASE_CLASS = UiModuleBase.get_uic_classes(__file__)
 
+
 # here are some dummy modules to load/unload
 class TestModuleDummy(ModuleDummy):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.set_text(f"Hello I am module '{self.__class__.__name__}'.\n\n"
-                      f"My object id is {id(self)}")
+        self.set_text(f"Hello I am module '{self.__class__.__name__}'.\n\nMy object id is {id(self)}")
 
 
 class TestModuleDummy1(TestModuleDummy):
@@ -70,13 +70,11 @@ class TestModuleDynamicModules(UiModuleBase, QFrame, FORM_CLASS):
 
         # loop throgh palce holder widgets and component list (dummys)
         for key, components in self._mapping.items():
-
             # get place holder frame for given module
             frame = getattr(self, key)
             frame = self.add_ui_module(key, frame, SubModuleContainer, use_directly=True)
 
             for component in components:
-
                 # create new palce holder for component
                 place_holder_widget = QWidget()
                 place_holder_widget.setObjectName(f"{key}_{component.__name__}")
