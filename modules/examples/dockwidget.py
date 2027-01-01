@@ -19,22 +19,26 @@ KEY = "TestDockWidget"
 
 
 def init(plugin: ModuleBase):
-    """ creates test icon for dock widget """
+    """creates test icon for dock widget"""
 
     plugin: Plugin = plugin.get_plugin()
     icon = QIcon(plugin.get_icon_path("icon.svg"))
-    plugin.add_action(f"{KEY} öffnen",
-                      icon,
-                      lambda x=None, p=plugin: show(p),
-                      toolbar_name=plugin.plugin_menu_name,
-                      toolbar_displayname=plugin.plugin_menu_name)
+    plugin.add_action(
+        f"{KEY} öffnen",
+        icon,
+        lambda x=None, p=plugin: show(p),
+        toolbar_name=plugin.plugin_menu_name,
+        toolbar_displayname=plugin.plugin_menu_name,
+    )
 
     icon = plugin.getThemeIcon("mLayoutItemPicture.svg")
-    plugin.add_action(f"QgsApplication.getThemePixmap",
-                      icon,
-                      lambda x=None: show_icon(),
-                      toolbar_name=plugin.plugin_menu_name,
-                      toolbar_displayname=plugin.plugin_menu_name)
+    plugin.add_action(
+        f"QgsApplication.getThemePixmap",
+        icon,
+        lambda x=None: show_icon(),
+        toolbar_name=plugin.plugin_menu_name,
+        toolbar_displayname=plugin.plugin_menu_name,
+    )
 
 
 def show_icon():
@@ -46,7 +50,7 @@ def show_icon():
 
 
 def show(plugin: ModuleBase):
-    """ opens dock widget """
+    """opens dock widget"""
 
     if KEY in plugin:
         plugin[KEY].show()
@@ -85,21 +89,19 @@ def activity_condition_stop(plugin, key, module_to_compare) -> bool:
 
 
 class TestDockWidget(DockWidgetModuleBase):
-
     def __init__(self, *args, **kwargs):
         DockWidgetModuleBase.__init__(self, *args, **kwargs)
 
         self.setWindowTitle("Hamster Laufrad")
 
-        self.frame = self.load_empty_frame('frame')
-        module: TabModuleBase = self.add_ui_module("Tab", self.frame,
-                                                   TabModuleBase, use_directly=True)
+        self.frame = self.load_empty_frame("frame")
+        module: TabModuleBase = self.add_ui_module("Tab", self.frame, TabModuleBase, use_directly=True)
 
         module.insert_module_tab(0, "Test 0", "tab_object_0")
         index_1, frame_1 = module.insert_module_tab(1, "Test 1", "tab_object_1")
         index_2, frame_2 = module.insert_module_tab(2, "TestModuleDynamicModules", "tab_TestModuleDynamicModules")
-        self.add_ui_module('TestShowModules', frame_1, TestShowModules)
-        self.add_ui_module('TestModuleDynamicModules', frame_2, TestModuleDynamicModules)
+        self.add_ui_module("TestShowModules", frame_1, TestShowModules)
+        self.add_ui_module("TestModuleDynamicModules", frame_2, TestModuleDynamicModules)
 
         self.btn0 = QPushButton()
         self.connect(self.btn0.clicked, self.unload_test_tab_module)
@@ -113,8 +115,9 @@ class TestDockWidget(DockWidgetModuleBase):
 
         # Test Barrierefreiheit
         from .test_focus import TestFocus
+
         index_3, frame_3 = module.insert_module_tab(3, "Barrierefreiheit", "tab_object_3")
-        self.add_ui_module('TestFocus', frame_3, TestFocus)
+        self.add_ui_module("TestFocus", frame_3, TestFocus)
 
         # some default post checks
         self.post_checks()

@@ -3,62 +3,54 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Main user interface for managing plot layers, pages, templates, and exports."""
 
+import importlib
 import os
 import traceback
-
-import importlib
-
 from pathlib import Path
+from typing import List, Union
 
 from qgis.core import (
-    QgsProject,
-    QgsMapLayer,
-    QgsVectorLayer,
-    QgsLayoutSize,
-    QgsLayoutItemPage,
-    QgsLayoutItemLabel,
-    QgsLayoutItemPicture,
-    QgsCoordinateReferenceSystem,
-    QgsGeometry,
-    QgsApplication,
     Qgis,
+    QgsApplication,
+    QgsCoordinateReferenceSystem,
     QgsFeatureRequest,
+    QgsGeometry,
+    QgsLayoutItemLabel,
+    QgsLayoutItemPage,
+    QgsLayoutItemPicture,
+    QgsLayoutSize,
+    QgsMapLayer,
     QgsPointXY,
+    QgsProject,
+    QgsVectorLayer,
 )
-
-from qgis.PyQt.QtCore import Qt, QSize
+from qgis.PyQt.QtCore import QSize, Qt
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import (
-    QMainWindow,
     QApplication,
-    QListWidgetItem,
     QCheckBox,
     QFileDialog,
+    QListWidgetItem,
+    QMainWindow,
     QMessageBox,
     QToolButton,
 )
 
-from typing import List, Union
-
-from .plot_new_layout import PlotNewLayout
-from .plot_layout_menu import PlotLayoutMenu
-
 from ...submodules.base.constants import STYLE_SHEET_ERROR, STYLE_SHEET_WARNING
-
+from ...submodules.base.qgis.geometry import get_transform, transform_geometry
+from ...submodules.base.qgis.maptool_digitize_geometry import MapToolDigitizeFeature
+from ...submodules.base.qgis.plot import PrintLayout
 from ...submodules.base.qgis.plot_layer import PlotLayer, PlotPage
 from ...submodules.base.qgis.plot_layout import PlotLayout
 from ...submodules.base.qgis.plot_layout_templates import PlotLayoutTemplates
-from ...submodules.base.qgis.plot import PrintLayout
+from ...submodules.base.qgis.plot_map_tool import PlotPageMapTool
 from ...submodules.base.qgis.plot_rectangles_from_geometries import PlotRectanglesFromGeometries
 from ...submodules.base.qgis.plot_rectangles_from_lines import PlotRectanglesFromLines
-from ...submodules.base.qgis.plot_map_tool import PlotPageMapTool
-
-from ...submodules.base.ui.functions import set_label_status
 from ...submodules.base.ui.base_class import UiModuleBase
+from ...submodules.base.ui.functions import set_label_status
 from ...submodules.base.ui.progressbar_extended import DoubleProgressGroup
-
-from ...submodules.base.qgis.geometry import transform_geometry, get_transform
-from ...submodules.base.qgis.maptool_digitize_geometry import MapToolDigitizeFeature
+from .plot_layout_menu import PlotLayoutMenu
+from .plot_new_layout import PlotNewLayout
 
 FORM_CLASS, _ = UiModuleBase.get_uic_classes(__file__)
 

@@ -3,23 +3,23 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """UI for configuring global plot-layout and page-specific options."""
 
+from typing import List, Union
+
+from qgis.core import QgsApplication, QgsLayerTree, QgsMapLayer, QgsProject
+from qgis.PyQt.QtCore import QRegExp, Qt, pyqtSignal
+from qgis.PyQt.QtGui import QRegExpValidator
 from qgis.PyQt.QtWidgets import (
+    QCheckBox,
+    QGroupBox,
+    QHeaderView,
+    QLineEdit,
     QMainWindow,
     QTableWidget,
     QTableWidgetItem,
-    QLineEdit,
-    QGroupBox,
-    QHeaderView,
-    QCheckBox,
 )
-from qgis.PyQt.QtCore import pyqtSignal, Qt, QRegExp
-from qgis.PyQt.QtGui import QRegExpValidator
 
-from qgis.core import QgsProject, QgsLayerTree, QgsMapLayer, QgsApplication
-from typing import Union, List
-
-from ...submodules.base.qgis.plot_layout import PlotLayout
 from ...submodules.base.qgis.plot_layer import PlotLayer, PlotPage
+from ...submodules.base.qgis.plot_layout import PlotLayout
 from ...submodules.base.ui.base_class import UiModuleBase
 
 FORM_CLASS, _ = UiModuleBase.get_uic_classes(__file__)
@@ -63,14 +63,12 @@ class PlotLayoutMenu(UiModuleBase, QMainWindow, FORM_CLASS):
             raise TypeError(f"plot_layout({self.plot_layout}) is not given")
 
         self.connect(
-            self.GroupBox_Layers.toggled,
-            lambda *_: self.__on_layer_option_scope_changed(self.GroupBox_Layers)
+            self.GroupBox_Layers.toggled, lambda *_: self.__on_layer_option_scope_changed(self.GroupBox_Layers)
         )
         self.connect(self.Table_UserItems.itemClicked, self.__on_user_field_option_clicked)
         self.connect(self.Table_Layers.clicked, lambda *_: self.__sync_layer_visibility_from_table())
         self.connect(
-            self.CheckBox_MiniMap.stateChanged,
-            lambda *_: self.__on_display_option_changed(self.CheckBox_MiniMap)
+            self.CheckBox_MiniMap.stateChanged, lambda *_: self.__on_display_option_changed(self.CheckBox_MiniMap)
         )
         self.connect(
             self.CheckBox_ShowMapTips.stateChanged,

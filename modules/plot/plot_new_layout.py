@@ -4,16 +4,14 @@
 """Dialog for creating a plot layer from a selected print-layout template."""
 
 import os
-
-from datetime import datetime
 import traceback
-
+from datetime import datetime
 from pathlib import Path
 
+from qgis.core import QgsApplication, QgsCoordinateReferenceSystem, QgsProject
+from qgis.gui import QgsFileWidget
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import QMainWindow
-from qgis.core import QgsCoordinateReferenceSystem, QgsProject, QgsApplication
-from qgis.gui import QgsFileWidget
 
 from ...submodules.base.constants import STYLE_SHEET_ERROR
 from ...submodules.base.qgis.plot_layer import PlotLayer

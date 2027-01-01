@@ -9,16 +9,23 @@ from pathlib import Path
 from typing import Optional, List
 from qgis.PyQt.QtCore import QSize, Qt
 from qgis.PyQt.uic import loadUiType
-from qgis.PyQt.QtWidgets import (QTableWidget, QWidget, QMainWindow,
-                                 QApplication, QToolButton, QPlainTextEdit,
-                                 QSlider, QProgressBar, QStatusBar,
-                                 QLineEdit)
+from qgis.PyQt.QtWidgets import (
+    QTableWidget,
+    QWidget,
+    QMainWindow,
+    QApplication,
+    QToolButton,
+    QPlainTextEdit,
+    QSlider,
+    QProgressBar,
+    QStatusBar,
+    QLineEdit,
+)
 from qgis.PyQt.QtGui import QIcon
 from qgis.core import QgsApplication
 
 
 class Table(QTableWidget):
-
     def __init__(self, parent=None):
         super().__init__(parent)
 
@@ -27,7 +34,8 @@ FORM_CLASS = loadUiType(str(Path(__file__).parent / "qgis_theme_icons.ui"))[0]
 
 
 class QgisDefaultThemeTable(QMainWindow, FORM_CLASS):
-    """ A small ui to preview all available icons in QGIS from default theme. """
+    """A small ui to preview all available icons in QGIS from default theme."""
+
     PlainEdit_Code: QPlainTextEdit
     slider_columns: QSlider
     slider_size: QSlider
@@ -55,7 +63,6 @@ class QgisDefaultThemeTable(QMainWindow, FORM_CLASS):
         # read existing icons from source txt file
         path = Path(__file__).parent / "qgis_default_icons.txt"
         if path.is_file():
-
             files = path.read_text("utf-8").split("\n")
             self.progress.setValue(0)
             self.progress.setFormat(f"Lese {path.name}")
@@ -89,11 +96,12 @@ class QgisDefaultThemeTable(QMainWindow, FORM_CLASS):
         self.reset_table()
 
     def button_clicked(self, icon: str):
-        """ displays code to load this icon """
+        """displays code to load this icon"""
         code = f'#   "{icon}"\n'
         code += f'icon: QIcon = QgsApplication.getThemeIcon("{icon}")\n'
-        code += f'pix: QPixmap = QgsApplication.getThemePixmap("{icon}", ' \
-                f'QColor(0, 0, 0, 0), QColor(0, 0, 0, 0), size=64)'
+        code += (
+            f'pix: QPixmap = QgsApplication.getThemePixmap("{icon}", QColor(0, 0, 0, 0), QColor(0, 0, 0, 0), size=64)'
+        )
 
         # create url to Github
         base_url = "https://github.com/qgis/QGIS/tree/master/images/themes/default/"
@@ -168,7 +176,6 @@ class QgisDefaultThemeTable(QMainWindow, FORM_CLASS):
 
         i = -1
         for row in range(self.r):
-
             if i > len(files) - 1:
                 break
 
